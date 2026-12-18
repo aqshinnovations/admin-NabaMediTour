@@ -1,11 +1,22 @@
 export const truncateDescription = (text, wordLimit = 15) => {
   if (!text) return "";
 
-  const words = text.trim().split(/\s+/);
+  // First, decode HTML entities and strip HTML tags
+  const decodedText = text
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const words = decodedText.split(/\s+/);
 
   if (words.length <= wordLimit) {
-    return text;
+    return decodedText;
   }
 
-  return words.slice(0, wordLimit).join(" ") + " ....";
+  return words.slice(0, wordLimit).join(" ") + "...";
 };

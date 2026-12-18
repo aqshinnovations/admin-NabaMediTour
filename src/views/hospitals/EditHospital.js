@@ -17,9 +17,57 @@ import {
   SimpleGrid,
   Select,
 } from "@chakra-ui/react";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
 import { apiCallPutWithForm, apiUrl } from "utils/api";
 import { showSucess, showError } from "utils/toast";
 import RoleSelect from "components/Select/RoleSelect";
+
+// Quill modules for Rich Text Editor
+const modules = {
+  toolbar: [
+    [{ header: [1, 2, 3, false] }],
+    ["bold", "italic", "underline", "strike"],
+    [{ list: "ordered" }, { list: "unordered" }],
+    ["link", "image"],
+    ["clean"],
+  ],
+};
+
+// Quill formats
+const formats = [
+  "header",
+  "bold",
+  "italic",
+  "underline",
+  "strike",
+  "list",
+  "link",
+  "image",
+];
+
+// RTL Quill modules for Arabic text
+const rtlModules = {
+  toolbar: [
+    [{ header: [1, 2, 3, false] }],
+    ["bold", "italic", "underline", "strike"],
+    [{ list: "ordered" }, { list: "unordered" }],
+    ["link", "image"],
+    ["clean"],
+  ],
+};
+
+// RTL Quill formats
+const rtlFormats = [
+  "header",
+  "bold",
+  "italic",
+  "underline",
+  "strike",
+  "list",
+  "link",
+  "image",
+];
 function EditHospital({ isOpen, onClose, Hospital, onHospitalUpdated }) {
   console.log("Hospital", Hospital);
   const [formData, setFormData] = useState({
@@ -114,83 +162,100 @@ function EditHospital({ isOpen, onClose, Hospital, onHospitalUpdated }) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} isCentered>
       <ModalOverlay />
-      <ModalContent maxW="800px">
+      <ModalContent maxW="1000px">
         <ModalHeader>Edit Hospital</ModalHeader>
         <ModalCloseButton color="red.500" />
-        <Flex direction="column" w="100%" p="20px">
-          <ModalBody>
-            <FormControl mt={4}>
-              <FormLabel>Hospital Image</FormLabel>
+        <ModalBody
+          as={Flex}
+          direction="column"
+          w="100%"
+          p="20px"
+          overflowY="auto"
+          maxH="70vh"
+        >
+          <FormControl mt={4}>
+            <FormLabel>Hospital Image</FormLabel>
 
-              {imagePreview && (
-                <Box mb={4}>
-                  <Image
-                    src={imagePreview}
-                    alt={formData.name_en}
-                    width="200px"
-                    height="130px"
-                    objectFit="cover"
-                    borderRadius="10px"
-                    border="1px solid"
-                    borderColor="gray.200"
-                  />
-                </Box>
-              )}
+            {imagePreview && (
+              <Box mb={4}>
+                <Image
+                  src={imagePreview}
+                  alt={formData.name_en}
+                  width="200px"
+                  height="130px"
+                  objectFit="cover"
+                  borderRadius="10px"
+                  border="1px solid"
+                  borderColor="gray.200"
+                />
+              </Box>
+            )}
 
+            <Input type="file" accept="image/*" onChange={handleImageChange} />
+          </FormControl>
+          {/* Row 1: First + Last Name */}
+
+          <SimpleGrid columns={2} spacing={4} mb={4}>
+            <FormControl>
+              <FormLabel>English Name</FormLabel>
               <Input
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
+                name="name_en"
+                value={formData.name_en}
+                onChange={handleChange}
               />
             </FormControl>
-            {/* Row 1: First + Last Name */}
 
-            <SimpleGrid columns={2} spacing={4} mb={4}>
-              <FormControl>
-                <FormLabel>English Name</FormLabel>
-                <Input
-                  name="name_en"
-                  value={formData.name_en}
-                  onChange={handleChange}
-                />
-              </FormControl>
+            <FormControl>
+              <FormLabel>Arabic Name</FormLabel>
+              <Input
+                name="name_ar"
+                value={formData.name_ar}
+                onChange={handleChange}
+              />
+            </FormControl>
 
-              <FormControl>
-                <FormLabel>Arabic Name</FormLabel>
-                <Input
-                  name="name_ar"
-                  value={formData.name_ar}
-                  onChange={handleChange}
-                />
-              </FormControl>
+            <FormControl>
+              <FormLabel>English Description</FormLabel>
+              <ReactQuill
+                value={formData.description_en}
+                onChange={(value) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    description_en: value,
+                  }))
+                }
+                modules={modules}
+                formats={formats}
+                theme="snow"
+                style={{ height: "200px", overflow: "auto" }}
+              />
+            </FormControl>
 
-              <FormControl>
-                <FormLabel>English Description</FormLabel>
-                <Input
-                  name="description_en"
-                  value={formData.description_en}
-                  onChange={handleChange}
-                />
-              </FormControl>
+            <FormControl>
+              <FormLabel>Arabic Description</FormLabel>
+              <ReactQuill
+                value={formData.description_ar}
+                onChange={(value) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    description_ar: value,
+                  }))
+                }
+                modules={rtlModules}
+                formats={rtlFormats}
+                theme="snow"
+                style={{ height: "200px", direction: "rtl", overflow: "auto" }}
+              />
+            </FormControl>
+          </SimpleGrid>
+        </ModalBody>
 
-              <FormControl>
-                <FormLabel>Arabic Description</FormLabel>
-                <Input
-                  name="description_ar"
-                  value={formData.description_ar}
-                  onChange={handleChange}
-                />
-              </FormControl>
-            </SimpleGrid>
-          </ModalBody>
-
-          <ModalFooter>
-            <Button onClick={onClose}>Cancel</Button>
-            <Button colorScheme="blue" onClick={handleSubmit} ml={3}>
-              Update
-            </Button>
-          </ModalFooter>
-        </Flex>
+        <ModalFooter>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button colorScheme="blue" onClick={handleSubmit} ml={3}>
+            Update
+          </Button>
+        </ModalFooter>
       </ModalContent>
     </Modal>
   );

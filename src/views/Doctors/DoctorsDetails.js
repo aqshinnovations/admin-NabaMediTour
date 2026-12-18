@@ -14,6 +14,7 @@ import {
   AlertDialogHeader,
   AlertDialogContent,
   AlertDialogOverlay,
+  Box,
 } from "@chakra-ui/react";
 import { useParams } from "react-router-dom";
 import { apiCallSecureGet, apiCallSecureDelete, apiUrl } from "utils/api";
@@ -401,6 +402,7 @@ function DoctorsDetails() {
                           alt="doctor"
                           style={{
                             width: "200px",
+                            height: "300px",
                             borderRadius: "10px",
                             objectFit: "cover",
                             border: "1px solid black",
@@ -408,7 +410,12 @@ function DoctorsDetails() {
                         />
 
                         {/* Details */}
-                        <div style={{ padding: 10 }}>
+                        <div
+                          style={{
+                            padding: 10,
+                            overflow: "hidden",
+                          }}
+                        >
                           <p>
                             <span
                               style={{ fontWeight: "700", fontSize: "24px" }}
@@ -417,7 +424,19 @@ function DoctorsDetails() {
                             </span>
                           </p>
 
-                          <p>{doctorDetails.about_en}</p>
+                          <Box
+                            mt={2}
+                            style={{
+                              wordWrap: "break-word",
+                              overflowWrap: "break-word",
+                              whiteSpace: "pre-wrap",
+                              wordBreak: "break-word",
+                              hyphens: "auto",
+                            }}
+                            dangerouslySetInnerHTML={{
+                              __html: doctorDetails.about_en,
+                            }}
+                          />
                           <div
                             style={{
                               display: "flex",

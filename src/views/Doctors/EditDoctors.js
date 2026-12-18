@@ -16,8 +16,55 @@ import {
   Input,
   SimpleGrid,
   Select,
-  Textarea,
 } from "@chakra-ui/react";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
+
+// Quill modules for Rich Text Editor
+const modules = {
+  toolbar: [
+    [{ header: [1, 2, 3, false] }],
+    ["bold", "italic", "underline", "strike"],
+    [{ list: "ordered" }, { list: "unordered" }],
+    ["link", "image"],
+    ["clean"],
+  ],
+};
+
+// Quill formats
+const formats = [
+  "header",
+  "bold",
+  "italic",
+  "underline",
+  "strike",
+  "list",
+  "link",
+  "image",
+];
+
+// RTL Quill modules for Arabic text
+const rtlModules = {
+  toolbar: [
+    [{ header: [1, 2, 3, false] }],
+    ["bold", "italic", "underline", "strike"],
+    [{ list: "ordered" }, { list: "unordered" }],
+    ["link", "image"],
+    ["clean"],
+  ],
+};
+
+// RTL Quill formats
+const rtlFormats = [
+  "header",
+  "bold",
+  "italic",
+  "underline",
+  "strike",
+  "list",
+  "link",
+  "image",
+];
 
 import { apiCallPutWithForm, apiCallSecureGet, apiUrl } from "utils/api";
 
@@ -132,20 +179,48 @@ function EditDoctor({ isOpen, onClose, Doctor, onDoctorUpdated }) {
     setImagePreview(previewUrl);
   };
 
+  /**
+   * Check if a value is empty - handles strings, whitespace-only, numbers, and HTML content
+   * ReactQuill returns HTML like <p><br></p> when empty
+   */
+  const isEmpty = (value) => {
+    // Handle null, undefined, empty string
+    if (!value && value !== 0) return true;
+
+    // Handle numbers (including 0)
+    if (typeof value === "number") {
+      return false; // 0 is a valid value for experience
+    }
+
+    // Handle strings
+    if (typeof value === "string") {
+      // Check for whitespace-only strings
+      if (!value.trim()) return true;
+      // Check for ReactQuill empty HTML content
+      const cleaned = value
+        .replace(/<[^>]*>/g, "")
+        .replace(/&nbsp;/g, "")
+        .trim();
+      return cleaned.length === 0;
+    }
+
+    return false;
+  };
+
   // =========================
   // Update Doctor
   // =========================
   const handleSubmit = () => {
     if (
-      !formData.category_id ||
-      !formData.name_en ||
-      !formData.name_ar ||
-      !formData.about_en ||
-      !formData.about_ar ||
-      !formData.experience_en ||
-      !formData.experience_ar ||
-      !formData.position_en ||
-      !formData.position_ar
+      isEmpty(formData.category_id) ||
+      isEmpty(formData.name_en) ||
+      isEmpty(formData.name_ar) ||
+      isEmpty(formData.about_en) ||
+      isEmpty(formData.about_ar) ||
+      isEmpty(formData.experience_en) ||
+      isEmpty(formData.experience_ar) ||
+      isEmpty(formData.position_en) ||
+      isEmpty(formData.position_ar)
     ) {
       showError("All fields are required");
       return;
@@ -220,7 +295,7 @@ function EditDoctor({ isOpen, onClose, Doctor, onDoctorUpdated }) {
               <FormLabel>Doctor Image</FormLabel>
 
               {imagePreview && (
-                <Box mb={4}>
+                <Box mb={4} maxH="150px" overflow="auto">
                   <Image
                     src={imagePreview}
                     alt={formData.name_en}
@@ -265,13 +340,21 @@ function EditDoctor({ isOpen, onClose, Doctor, onDoctorUpdated }) {
               </FormControl>
 
               {/* English About */}
-              <FormControl>
+              <FormControl mb={4}>
                 <FormLabel>English About</FormLabel>
 
-                <Textarea
-                  name="about_en"
+                <ReactQuill
                   value={formData.about_en}
-                  onChange={handleChange}
+                  onChange={(value) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      about_en: value,
+                    }))
+                  }
+                  modules={modules}
+                  formats={formats}
+                  theme="snow"
+                  style={{ height: "150px", overflow: "auto" }}
                 />
               </FormControl>
 
@@ -279,10 +362,18 @@ function EditDoctor({ isOpen, onClose, Doctor, onDoctorUpdated }) {
               <FormControl>
                 <FormLabel>Arabic About</FormLabel>
 
-                <Textarea
-                  name="about_ar"
+                <ReactQuill
                   value={formData.about_ar}
-                  onChange={handleChange}
+                  onChange={(value) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      about_ar: value,
+                    }))
+                  }
+                  modules={rtlModules}
+                  formats={rtlFormats}
+                  theme="snow"
+                  style={{ height: "150px", direction: "rtl", overflow: "auto" }}
                 />
               </FormControl>
 
@@ -291,10 +382,11 @@ function EditDoctor({ isOpen, onClose, Doctor, onDoctorUpdated }) {
                 <FormLabel>English Experience</FormLabel>
 
                 <Input
-                  type="number"
+                  type="text"
                   name="experience_en"
                   value={formData.experience_en}
                   onChange={handleChange}
+                  placeholder="10+"
                 />
               </FormControl>
 
@@ -303,10 +395,11 @@ function EditDoctor({ isOpen, onClose, Doctor, onDoctorUpdated }) {
                 <FormLabel>Arabic Experience</FormLabel>
 
                 <Input
-                  type="number"
+                  type="text"
                   name="experience_ar"
                   value={formData.experience_ar}
                   onChange={handleChange}
+                  placeholder="10+"
                 />
               </FormControl>
 

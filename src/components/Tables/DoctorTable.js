@@ -23,15 +23,18 @@ function DoctorTable({ doctors, onEdit, onDelete }) {
 
   const history = useHistory();
 
-  // Limit words for About
-  const limitWords = (text, limit = 20) => {
-    if (!text) return "-";
+  // Decode HTML entities and limit content
+  const limitContent = (htmlContent, maxChars = 300) => {
+    if (!htmlContent) return "-";
 
-    const words = text.split(" ");
+    // Decode HTML entities by using DOM
+    const div = document.createElement("div");
+    div.innerHTML = htmlContent;
+    let text = (div.textContent || div.innerText || "").replace(/\s+/g, " ").trim();
 
-    if (words.length <= limit) return text;
+    if (text.length <= maxChars) return text;
 
-    return words.slice(0, limit).join(" ") + "...";
+    return text.slice(0, maxChars).trim() + "...";
   };
 
   return (
@@ -80,7 +83,7 @@ function DoctorTable({ doctors, onEdit, onDelete }) {
                   </Text>
 
                   <Text fontSize="sm" color="gray.400" mt="2px">
-                    {limitWords(doctor.about)}
+                    {limitContent(doctor.about, 100)}
                   </Text>
                 </Flex>
               </Td>

@@ -18,9 +18,57 @@ import {
   Box,
   IconButton,
 } from "@chakra-ui/react";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
 import { apiPostSecure, apiUrl } from "utils/api";
 import { showError, showSucess } from "utils/toast";
 import { CloseIcon } from "@chakra-ui/icons";
+
+// Quill modules for Rich Text Editor
+const modules = {
+  toolbar: [
+    [{ header: [1, 2, 3, false] }],
+    ["bold", "italic", "underline", "strike"],
+    [{ list: "ordered" }, { list: "unordered" }],
+    ["link", "image"],
+    ["clean"],
+  ],
+};
+
+// Quill formats
+const formats = [
+  "header",
+  "bold",
+  "italic",
+  "underline",
+  "strike",
+  "list",
+  "link",
+  "image",
+];
+
+// RTL Quill modules for Arabic text
+const rtlModules = {
+  toolbar: [
+    [{ header: [1, 2, 3, false] }],
+    ["bold", "italic", "underline", "strike"],
+    [{ list: "ordered" }, { list: "unordered" }],
+    ["link", "image"],
+    ["clean"],
+  ],
+};
+
+// RTL Quill formats
+const rtlFormats = [
+  "header",
+  "bold",
+  "italic",
+  "underline",
+  "strike",
+  "list",
+  "link",
+  "image",
+];
 
 const AddHospital = ({ isOpen, onClose, onHospitalAdded }) => {
   const textColor = useColorModeValue("gray.700", "white");
@@ -303,20 +351,36 @@ const AddHospital = ({ isOpen, onClose, onHospitalAdded }) => {
               <FormControl>
                 <FormLabel>English Description</FormLabel>
 
-                <Input
-                  name="description_en"
+                <ReactQuill
                   value={formData.description_en}
-                  onChange={handleChange}
+                  onChange={(value) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      description_en: value,
+                    }))
+                  }
+                  modules={modules}
+                  formats={formats}
+                  theme="snow"
+                  style={{ height: "150px", overflow: "auto" }}
                 />
               </FormControl>
 
               <FormControl>
                 <FormLabel>Arabic Description</FormLabel>
 
-                <Input
-                  name="description_ar"
+                <ReactQuill
                   value={formData.description_ar}
-                  onChange={handleChange}
+                  onChange={(value) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      description_ar: value,
+                    }))
+                  }
+                  modules={rtlModules}
+                  formats={rtlFormats}
+                  theme="snow"
+                  style={{ height: "150px", direction: "rtl", overflow: "auto" }}
                 />
               </FormControl>
 

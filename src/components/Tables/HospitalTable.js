@@ -20,9 +20,23 @@ function HospitalTable({ hospitals, onEdit, onDelete }) {
   const textColor = useColorModeValue("gray.600", "gray.300");
   const titleColor = useColorModeValue("gray.700", "white");
   const borderColor = useColorModeValue("gray.200", "gray.600");
-  const history = useHistory(); // 🔥 helper function to limit words
-  const limitWords = (text, limit = 20) => {
-    if (!text) return "-";
+  const history = useHistory();
+
+  // Strip HTML tags and decode entities, then limit words
+  const limitWords = (htmlContent, limit = 20) => {
+    if (!htmlContent) return "-";
+
+    // Decode HTML entities
+    let text = htmlContent
+      .replace(/&nbsp;/g, " ")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/<[^>]*>/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
     const words = text.split(" ");
     if (words.length <= limit) return text;
     return words.slice(0, limit).join(" ") + "...";

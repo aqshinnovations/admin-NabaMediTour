@@ -13,9 +13,58 @@ import {
   Input,
   SimpleGrid,
   Select,
-  Textarea,
+  Image,
+  Box,
   useColorModeValue,
 } from "@chakra-ui/react";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
+
+// Quill modules for Rich Text Editor
+const modules = {
+  toolbar: [
+    [{ header: [1, 2, 3, false] }],
+    ["bold", "italic", "underline", "strike"],
+    [{ list: "ordered" }, { list: "unordered" }],
+    ["link", "image"],
+    ["clean"],
+  ],
+};
+
+// Quill formats
+const formats = [
+  "header",
+  "bold",
+  "italic",
+  "underline",
+  "strike",
+  "list",
+  "link",
+  "image",
+];
+
+// RTL Quill modules for Arabic text
+const rtlModules = {
+  toolbar: [
+    [{ header: [1, 2, 3, false] }],
+    ["bold", "italic", "underline", "strike"],
+    [{ list: "ordered" }, { list: "unordered" }],
+    ["link", "image"],
+    ["clean"],
+  ],
+};
+
+// RTL Quill formats
+const rtlFormats = [
+  "header",
+  "bold",
+  "italic",
+  "underline",
+  "strike",
+  "list",
+  "link",
+  "image",
+];
 
 import { apiPostSecure, apiUrl } from "utils/api";
 import { showError, showSucess } from "utils/toast";
@@ -24,6 +73,7 @@ import { apiCallSecureGet } from "utils/api";
 const AddDoctors = ({ isOpen, onClose, onDoctorAdded }) => {
   const textColor = useColorModeValue("gray.700", "white");
   const [categories, setCategories] = useState([]);
+  const [imagePreviews, setImagePreviews] = useState([]);
   const [formData, setFormData] = useState({
     category_id: "",
     name_ar: "",
@@ -52,6 +102,7 @@ const AddDoctors = ({ isOpen, onClose, onDoctorAdded }) => {
         position_en: "",
         image: [],
       });
+      setImagePreviews([]);
     }
   }, [isOpen]);
 
@@ -71,6 +122,10 @@ const AddDoctors = ({ isOpen, onClose, onDoctorAdded }) => {
       ...prev,
       image: files,
     }));
+
+    // Create previews
+    const previews = files.map((file) => URL.createObjectURL(file));
+    setImagePreviews(previews);
   };
 
   useEffect(() => {
@@ -91,17 +146,45 @@ const AddDoctors = ({ isOpen, onClose, onDoctorAdded }) => {
     );
   };
 
+  /**
+   * Check if a value is empty - handles strings, whitespace-only, numbers, and HTML content
+   * ReactQuill returns HTML like <p><br></p> when empty
+   */
+  const isEmpty = (value) => {
+    // Handle null, undefined, empty string
+    if (!value && value !== 0) return true;
+
+    // Handle numbers (including 0)
+    if (typeof value === "number") {
+      return false; // 0 is a valid value for experience
+    }
+
+    // Handle strings
+    if (typeof value === "string") {
+      // Check for whitespace-only strings
+      if (!value.trim()) return true;
+      // Check for ReactQuill empty HTML content
+      const cleaned = value
+        .replace(/<[^>]*>/g, "")
+        .replace(/&nbsp;/g, "")
+        .trim();
+      return cleaned.length === 0;
+    }
+
+    return false;
+  };
+
   const handleAddDoctor = () => {
     if (
-      !formData.category_id ||
-      !formData.name_ar ||
-      !formData.name_en ||
-      !formData.about_ar ||
-      !formData.about_en ||
-      !formData.experience_ar ||
-      !formData.experience_en ||
-      !formData.position_ar ||
-      !formData.position_en
+      isEmpty(formData.category_id) ||
+      isEmpty(formData.name_ar) ||
+      isEmpty(formData.name_en) ||
+      isEmpty(formData.about_ar) ||
+      isEmpty(formData.about_en) ||
+      isEmpty(formData.experience_ar) ||
+      isEmpty(formData.experience_en) ||
+      isEmpty(formData.position_ar) ||
+      isEmpty(formData.position_en)
     ) {
       showError("All fields are required");
       return;
@@ -203,11 +286,18 @@ const AddDoctors = ({ isOpen, onClose, onDoctorAdded }) => {
               <FormControl>
                 <FormLabel>English About</FormLabel>
 
-                <Textarea
-                  name="about_en"
+                <ReactQuill
                   value={formData.about_en}
-                  onChange={handleChange}
-                  placeholder="Dr. Sarah Khalid is a specialized neurosurgeon..."
+                  onChange={(value) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      about_en: value,
+                    }))
+                  }
+                  modules={modules}
+                  formats={formats}
+                  theme="snow"
+                  style={{ height: "150px", overflow: "auto" }}
                 />
               </FormControl>
 
@@ -215,11 +305,22 @@ const AddDoctors = ({ isOpen, onClose, onDoctorAdded }) => {
               <FormControl>
                 <FormLabel>Arabic About</FormLabel>
 
-                <Textarea
-                  name="about_ar"
+                <ReactQuill
                   value={formData.about_ar}
-                  onChange={handleChange}
-                  placeholder="د. سارة خالد متخصصة في جراحة المخ والأعصاب..."
+                  onChange={(value) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      about_ar: value,
+                    }))
+                  }
+                  modules={rtlModules}
+                  formats={rtlFormats}
+                  theme="snow"
+                  style={{
+                    height: "150px",
+                    direction: "rtl",
+                    overflow: "auto",
+                  }}
                 />
               </FormControl>
 
@@ -228,11 +329,11 @@ const AddDoctors = ({ isOpen, onClose, onDoctorAdded }) => {
                 <FormLabel>English Experience</FormLabel>
 
                 <Input
-                  type="number"
+                  type="text"
                   name="experience_en"
                   value={formData.experience_en}
                   onChange={handleChange}
-                  placeholder="10"
+                  placeholder="10+"
                 />
               </FormControl>
 
@@ -241,11 +342,11 @@ const AddDoctors = ({ isOpen, onClose, onDoctorAdded }) => {
                 <FormLabel>Arabic Experience</FormLabel>
 
                 <Input
-                  type="number"
+                  type="text"
                   name="experience_ar"
                   value={formData.experience_ar}
                   onChange={handleChange}
-                  placeholder="10"
+                  placeholder="10+"
                 />
               </FormControl>
 
@@ -276,6 +377,26 @@ const AddDoctors = ({ isOpen, onClose, onDoctorAdded }) => {
               {/* Image */}
               <FormControl>
                 <FormLabel>Doctor Image</FormLabel>
+
+                {imagePreviews.length > 0 && (
+                  <Box mb={3} maxH="150px" overflow="auto">
+                    <Flex wrap="wrap" gap={2}>
+                      {imagePreviews.map((preview, index) => (
+                        <Image
+                          key={index}
+                          src={preview}
+                          alt={`Preview ${index + 1}`}
+                          width="100px"
+                          height="100px"
+                          objectFit="cover"
+                          borderRadius="10px"
+                          border="1px solid"
+                          borderColor="gray.200"
+                        />
+                      ))}
+                    </Flex>
+                  </Box>
+                )}
 
                 <Input
                   type="file"
@@ -320,193 +441,3 @@ const AddDoctors = ({ isOpen, onClose, onDoctorAdded }) => {
 };
 
 export default AddDoctors;
-
-// import React, { useState, useEffect } from "react";
-// import {
-//   Modal,
-//   ModalOverlay,
-//   ModalContent,
-//   ModalHeader,
-//   ModalBody,
-//   ModalCloseButton,
-//   Text,
-//   Button,
-//   Flex,
-//   FormControl,
-//   FormLabel,
-//   HStack,
-//   Input,
-//   useColorModeValue,
-//   useColorMode,
-//   SimpleGrid,
-// } from "@chakra-ui/react";
-// import { apiPostSecure, apiUrl } from "utils/api";
-// import { showError, showSucess } from "utils/toast";
-// import RoleSelect from "components/Select/RoleSelect";
-// import Category from "./category";
-// const AddDoctors = ({ isOpen, onClose, onHospitalAdded }) => {
-//   const textColor = useColorModeValue("gray.700", "white");
-//   const bgForm = useColorModeValue("white", "navy.800");
-//   const { colorMode } = useColorMode();
-
-//   const [formData, setFormData] = useState({
-//     name_en: "",
-//     name_ar: "",
-//     description_en: "",
-//     description_ar: "",
-//     location_en: "",
-//     location_ar: "",
-//     image: null,
-//   });
-//   useEffect(() => {
-//     if (!isOpen) {
-//       setFormData({
-//         name_en: "",
-//         name_ar: "",
-//         description_en: "",
-//         description_ar: "",
-//         image: null,
-//       });
-//     }
-//   }, [isOpen]);
-
-//   const handleChange = (e) => {
-//     const { name, value } = e.target;
-//     setFormData((prev) => ({ ...prev, [name]: value }));
-//   };
-//   const handleAddHospital = () => {
-//     if (
-//       !formData.name_en ||
-//       !formData.name_ar ||
-//       !formData.description_en ||
-//       !formData.description_ar
-//     ) {
-//       showError("All fields are required");
-//       return;
-//     }
-
-//     const form = new FormData();
-
-//     form.append("name_en", formData.name_en);
-//     form.append("name_ar", formData.name_ar);
-//     form.append("description_en", formData.description_en);
-//     form.append("description_ar", formData.description_ar);
-//     form.append("location_en", formData.location_en);
-//     form.append("location_ar", formData.location_ar);
-
-//     if (formData.image) {
-//       form.append("image", formData.image);
-//     }
-
-//     // 🔍 Debug print
-//     form.forEach((value, key) => {
-//       console.log(key, value);
-//     });
-
-//     apiPostSecure(
-//       apiUrl.hospitals,
-//       form,
-//       (res) => {
-//         showSucess("Hospital Added Successfully! 🎉");
-//         onClose();
-//         onHospitalAdded && onHospitalAdded();
-//       },
-//       (error) => {
-//         console.log("error", error);
-//         showError(error || "Something went wrong");
-//       },
-//       true, // 👈 multipart flag if needed
-//     );
-//   };
-
-//   return (
-//     <Modal isOpen={isOpen} onClose={onClose} isCentered>
-//       <ModalOverlay />
-//       <ModalContent maxW="800px">
-//         <ModalHeader>Add New Hospital</ModalHeader>
-//         <ModalCloseButton color="red.500" />
-//         <ModalBody>
-//           <Flex direction="column" w="100%" p="20px">
-//             <FormControl mt={4}>
-//               <FormLabel>Image</FormLabel>
-//               <Input
-//                 type="file"
-//                 accept="image/*"
-//                 onChange={(e) =>
-//                   setFormData((prev) => ({
-//                     ...prev,
-//                     image: e.target.files[0],
-//                   }))
-//                 }
-//               />
-//             </FormControl>
-//             <Category />
-//             <SimpleGrid columns={2} spacing={4} mb={4}>
-//               <FormControl>
-//                 <FormLabel>English Name</FormLabel>
-//                 <Input
-//                   name="name_en"
-//                   value={formData.name_en}
-//                   onChange={handleChange}
-//                 />
-//               </FormControl>
-
-//               <FormControl>
-//                 <FormLabel>Arabic Name</FormLabel>
-//                 <Input
-//                   name="name_ar"
-//                   value={formData.name_ar}
-//                   onChange={handleChange}
-//                 />
-//               </FormControl>
-
-//               <FormControl>
-//                 <FormLabel>English Description</FormLabel>
-//                 <Input
-//                   name="description_en"
-//                   value={formData.description_en}
-//                   onChange={handleChange}
-//                 />
-//               </FormControl>
-
-//               <FormControl>
-//                 <FormLabel>Arabic Description</FormLabel>
-//                 <Input
-//                   name="description_ar"
-//                   value={formData.description_ar}
-//                   onChange={handleChange}
-//                 />
-//               </FormControl>
-//               <FormControl>
-//                 <FormLabel>English location</FormLabel>
-//                 <Input
-//                   name="location_en"
-//                   value={formData.location_en}
-//                   onChange={handleChange}
-//                 />
-//               </FormControl>
-
-//               <FormControl>
-//                 <FormLabel>Arabic location</FormLabel>
-//                 <Input
-//                   name="location_ar"
-//                   value={formData.location_ar}
-//                   onChange={handleChange}
-//                 />
-//               </FormControl>
-//             </SimpleGrid>
-//             <Flex mt={4} w="50%" ml="auto" justify="flex-end" gap={2}>
-//               <Button onClick={onClose}>Cancel</Button>
-//               <Button colorScheme="blue" onClick={handleAddHospital} ml={3}>
-//                 ADD Hospital
-//               </Button>
-//             </Flex>
-//           </Flex>
-//           {/* </Flex> */}
-//         </ModalBody>
-//       </ModalContent>
-//     </Modal>
-//   );
-// };
-
-// export default AddDoctors;

@@ -17,6 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogContent,
   AlertDialogOverlay,
+  Box,
 } from "@chakra-ui/react";
 import { useLocation } from "react-router-dom";
 import { apiCallSecureGet, apiCallSecureDelete, apiUrl } from "utils/api";
@@ -466,7 +467,23 @@ function HospitalDetails() {
                             </span>
                           </p>
 
-                          <p>{hospitalDetails.description_en}</p>
+                          <Box
+                            mt={2}
+                            overflow="auto"
+                            p={2}
+                            sx={{
+                              "& p": {
+                                margin: 0,
+                                marginBottom: "8px",
+                              },
+                              "&:first-child": {
+                                marginTop: 0,
+                              },
+                            }}
+                            dangerouslySetInnerHTML={{
+                              __html: hospitalDetails.description_en,
+                            }}
+                          />
                           <div>
                             {hospitalDetails.images?.length > 0 ? (
                               <div
@@ -625,7 +642,7 @@ function HospitalDetails() {
 
                       <Button
                         variant={colorMode === "primary" ? "dark" : "primary"}
-                        onClick={onImagesOpen}
+                        onClick={onGovtLogoOpen}
                       >
                         Add Govt Logo
                       </Button>
@@ -789,6 +806,7 @@ function HospitalDetails() {
           HospitalsData();
         }}
       />
+
       <AddImages
         isOpen={isImagesOpen}
         onClose={onImagesClose}
@@ -799,12 +817,12 @@ function HospitalDetails() {
         }}
       />
       <AddGovtLogo
-        isOpen={isImagesOpen}
-        onClose={onImagesClose}
+        isOpen={isGovtLogoOpen}
+        onClose={onGovtLogoClose}
         hospitalId={hospitalID}
         onSuccess={() => {
           HospitalsData();
-          onImagesClose();
+          onGovtLogoClose();
         }}
       />
     </Flex>
