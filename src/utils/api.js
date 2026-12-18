@@ -2,11 +2,11 @@ import axios from "axios";
 import { isAuthenticated, getAccessToken } from "./session";
 import HospitalDetails from "views/hospitals/HospitalDetails";
 
-const baseUrl = "http://localhost:8000/";
-// const baseUrl = " https://api.nabameditour.com/";
+// const baseUrl = "http://localhost:8000/";
+const baseUrl = " https://api.nabameditour.com/";
 
-const imageBaseUrl = "http://localhost:8000";
-// const imageBaseUrl = " https://api.nabameditour.com";
+// const imageBaseUrl = "http://localhost:8000";
+const imageBaseUrl = " https://api.nabameditour.com";
 
 const apiUrl = {
   baseUrl: `${baseUrl}`,
