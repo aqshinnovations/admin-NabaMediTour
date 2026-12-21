@@ -20,55 +20,10 @@ import {
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 
-// Quill modules for Rich Text Editor
-const modules = {
-  toolbar: [
-    [{ header: [1, 2, 3, false] }],
-    ["bold", "italic", "underline", "strike"],
-    [{ list: "ordered" }, { list: "unordered" }],
-    ["link", "image"],
-    ["clean"],
-  ],
-};
-
-// Quill formats
-const formats = [
-  "header",
-  "bold",
-  "italic",
-  "underline",
-  "strike",
-  "list",
-  "link",
-  "image",
-];
-
-// RTL Quill modules for Arabic text
-const rtlModules = {
-  toolbar: [
-    [{ header: [1, 2, 3, false] }],
-    ["bold", "italic", "underline", "strike"],
-    [{ list: "ordered" }, { list: "unordered" }],
-    ["link", "image"],
-    ["clean"],
-  ],
-};
-
-// RTL Quill formats
-const rtlFormats = [
-  "header",
-  "bold",
-  "italic",
-  "underline",
-  "strike",
-  "list",
-  "link",
-  "image",
-];
-
 import { apiPostSecure, apiUrl } from "utils/api";
 import { showError, showSucess } from "utils/toast";
 import { apiCallSecureGet } from "utils/api";
+import { modules, formats, rtlModules, rtlFormats } from "utils/quillConfig";
 
 const AddDoctors = ({ isOpen, onClose, onDoctorAdded }) => {
   const textColor = useColorModeValue("gray.700", "white");

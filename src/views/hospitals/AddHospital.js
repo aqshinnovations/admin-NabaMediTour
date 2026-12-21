@@ -23,52 +23,7 @@ import "react-quill-new/dist/quill.snow.css";
 import { apiPostSecure, apiUrl } from "utils/api";
 import { showError, showSucess } from "utils/toast";
 import { CloseIcon } from "@chakra-ui/icons";
-
-// Quill modules for Rich Text Editor
-const modules = {
-  toolbar: [
-    [{ header: [1, 2, 3, false] }],
-    ["bold", "italic", "underline", "strike"],
-    [{ list: "ordered" }, { list: "unordered" }],
-    ["link", "image"],
-    ["clean"],
-  ],
-};
-
-// Quill formats
-const formats = [
-  "header",
-  "bold",
-  "italic",
-  "underline",
-  "strike",
-  "list",
-  "link",
-  "image",
-];
-
-// RTL Quill modules for Arabic text
-const rtlModules = {
-  toolbar: [
-    [{ header: [1, 2, 3, false] }],
-    ["bold", "italic", "underline", "strike"],
-    [{ list: "ordered" }, { list: "unordered" }],
-    ["link", "image"],
-    ["clean"],
-  ],
-};
-
-// RTL Quill formats
-const rtlFormats = [
-  "header",
-  "bold",
-  "italic",
-  "underline",
-  "strike",
-  "list",
-  "link",
-  "image",
-];
+import { modules, formats, rtlModules, rtlFormats } from "utils/quillConfig";
 
 const AddHospital = ({ isOpen, onClose, onHospitalAdded }) => {
   const textColor = useColorModeValue("gray.700", "white");

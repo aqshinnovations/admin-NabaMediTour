@@ -20,55 +20,10 @@ import {
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 
-// Quill modules for Rich Text Editor
-const modules = {
-  toolbar: [
-    [{ header: [1, 2, 3, false] }],
-    ["bold", "italic", "underline", "strike"],
-    [{ list: "ordered" }, { list: "unordered" }],
-    ["link", "image"],
-    ["clean"],
-  ],
-};
-
-// Quill formats
-const formats = [
-  "header",
-  "bold",
-  "italic",
-  "underline",
-  "strike",
-  "list",
-  "link",
-  "image",
-];
-
-// RTL Quill modules for Arabic text
-const rtlModules = {
-  toolbar: [
-    [{ header: [1, 2, 3, false] }],
-    ["bold", "italic", "underline", "strike"],
-    [{ list: "ordered" }, { list: "unordered" }],
-    ["link", "image"],
-    ["clean"],
-  ],
-};
-
-// RTL Quill formats
-const rtlFormats = [
-  "header",
-  "bold",
-  "italic",
-  "underline",
-  "strike",
-  "list",
-  "link",
-  "image",
-];
-
 import { apiCallPutWithForm, apiCallSecureGet, apiUrl } from "utils/api";
 
 import { showSucess, showError } from "utils/toast";
+import { modules, formats, rtlModules, rtlFormats } from "utils/quillConfig";
 
 function EditDoctor({ isOpen, onClose, Doctor, onDoctorUpdated }) {
   console.log("Doctor", Doctor);
@@ -261,7 +216,6 @@ function EditDoctor({ isOpen, onClose, Doctor, onDoctorUpdated }) {
       form,
       (response) => {
         console.log("Doctor updated:", response);
-
         showSucess("Doctor updated successfully!");
 
         if (onDoctorUpdated) {
@@ -272,7 +226,6 @@ function EditDoctor({ isOpen, onClose, Doctor, onDoctorUpdated }) {
       },
       (error) => {
         console.log("Update error:", error);
-
         showError(error || "Something went wrong");
       },
       true,
